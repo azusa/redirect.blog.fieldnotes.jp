@@ -30,8 +30,6 @@ async function loadUrlMapping(): Promise<Map<string, string>> {
 
 export async function HttpRedirect(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     try {
-        // リクエストパスから最初の/の後の部分を取得
-        const urlPath = new URL(request.url).pathname;
         const pathSegment = (request.params.path ?? '').split('/').filter(p => p).join('/');
         
         context.log(`Processing redirect for path: "${pathSegment}"`);
@@ -39,11 +37,20 @@ export async function HttpRedirect(request: HttpRequest, context: InvocationCont
         // URLマッピングを読み込み
         const urlMapping = await loadUrlMapping();
         
-        // マッピングから新しいURLを探す
-        const newUrl = urlMapping.get(pathSegment);
+        // マッピングから最長の前方一致で新しいURLを探す
+        let newUrl: string | undefined;
+        let matchedPath = '';
+
+        for (const [oldUrl, mappedUrl] of urlMapping.entries()) {
+            const isPrefixMatch = pathSegment === oldUrl || pathSegment.startsWith(`${oldUrl}/`);
+            if (isPrefixMatch && oldUrl.length > matchedPath.length) {
+                matchedPath = oldUrl;
+                newUrl = mappedUrl;
+            }
+        }
         
         if (newUrl) {
-            context.log(`Redirecting ${pathSegment} to ${newUrl}`);
+            context.log(`Redirecting ${pathSegment} to ${newUrl} by prefix ${matchedPath}`);
             return {
                 status: 301,
                 headers: {
