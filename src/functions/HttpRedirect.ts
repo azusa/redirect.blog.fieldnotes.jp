@@ -54,8 +54,10 @@ export async function HttpRedirect(request: HttpRequest, context: InvocationCont
         
         context.log(`No mapping found for ${pathSegment}`);
         return {
-            status: 404,
-            body: 'Not Found'
+            status: 302,
+            headers: {
+                'Location': 'https://log.fieldnotes.jp/blog/'
+            }
         };
     } catch (error) {
         context.error(`Error in HttpRedirect: ${error}`);
