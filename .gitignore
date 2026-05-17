@@ -6,6 +6,8 @@ csx
 .vs
 edge
 Publish
+dist/
+node_modules/
 
 *.user
 *.suo
