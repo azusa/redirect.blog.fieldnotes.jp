@@ -32,7 +32,7 @@ export async function HttpRedirect(request: HttpRequest, context: InvocationCont
     try {
         // リクエストパスから最初の/の後の部分を取得
         const urlPath = new URL(request.url).pathname;
-        const pathSegment = urlPath.split('/').filter(p => p).join('/');
+        const pathSegment = (request.params.path ?? '').split('/').filter(p => p).join('/');
         
         context.log(`Processing redirect for path: "${pathSegment}"`);
         
@@ -69,5 +69,6 @@ export async function HttpRedirect(request: HttpRequest, context: InvocationCont
 app.http('HttpRedirect', {
     methods: ['GET', 'POST'],
     authLevel: 'anonymous',
+    route: '{*path}',
     handler: HttpRedirect
 });
